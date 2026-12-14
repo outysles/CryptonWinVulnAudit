@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="WinVulnAudit.Core/WinVulnAudit.Core.csproj" />
+  <Project Path="WinVulnAudit/WinVulnAudit.csproj" />
+</Solution>
