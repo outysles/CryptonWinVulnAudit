@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Crypton Remote Access logosu: sekizgen çerçeve içinde terminal işareti. Antrasit zemin, asit yeşili vurgu. -->
+<!-- Crypton WinVulnAudit: sekizgen C harf işareti. Antrasit zemin, cyan (#3DDCFF) vurgu — yeşil RemoteAccess’ten ayrışır. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-  <rect width="256" height="256" rx="28" fill="#1C1D1F"/>
-  <path fill="#A6FF00" fill-rule="evenodd"
-        d="M100 36 H156 L220 100 V156 L156 220 H100 L36 156 V100 Z
-           M107 54 L54 107 V149 L107 202 H149 L202 149 V107 L149 54 Z"/>
-  <path fill="#A6FF00" d="M84 98 L100 84 L148 128 L100 172 L84 158 L117 128 Z"/>
-  <rect x="140" y="152" width="40" height="16" fill="#E4E6EA"/>
+  <path fill="#1C1D1F" d="M28,0 H228 A28,28 0 0 1 256,28 V228 A28,28 0 0 1 228,256 H28 A28,28 0 0 1 0,228 V28 A28,28 0 0 1 28,0 Z"/>
+  <path fill="none" stroke="#3A3D42" stroke-width="4" d="M14,14 H242 V242 H14 Z"/>
+  <path fill="#3DDCFF" d="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
 </svg>

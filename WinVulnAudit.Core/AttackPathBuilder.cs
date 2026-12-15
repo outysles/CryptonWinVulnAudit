@@ -18,6 +18,7 @@ public static class AttackPathBuilder
             FillConfig(f);
         else
             FillCve(f);
+        RemediationLocalizer.LocalizeFinding(f);
     }
 
     static void FillCve(VulnFinding f)

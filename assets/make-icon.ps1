@@ -1,13 +1,15 @@
-﻿# logo.svg ile aynı geometriden çok boyutlu Windows ikonu (app.ico) üretir.
+﻿# Crypton WinVulnAudit C-mark logosundan app.ico + logo.png üretir.
 # Kullanım: powershell -ExecutionPolicy Bypass -File assets\make-icon.ps1
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = 'Stop'
-$out = Join-Path $PSScriptRoot 'app.ico'
+$icoOut = Join-Path $PSScriptRoot 'app.ico'
+$pngOut = Join-Path $PSScriptRoot 'logo.png'
+$appAssets = Join-Path (Split-Path $PSScriptRoot -Parent) 'WinVulnAudit\Assets'
 $sizes = 16, 24, 32, 48, 64, 128, 256
 
 function Pts($arr) { $arr | ForEach-Object { New-Object System.Drawing.PointF $_[0], $_[1] } }
 
-function New-Frame([int]$size) {
+function New-Frame([int]$size, [switch]$AsBitmap) {
     $bmp = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
@@ -23,15 +25,23 @@ function New-Frame([int]$size) {
     $path.CloseFigure()
     $g.FillPath($bg, $path)
 
-    $green = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#A6FF00'))
-    $ring = New-Object System.Drawing.Drawing2D.GraphicsPath ([System.Drawing.Drawing2D.FillMode]::Alternate)
-    $ring.AddPolygon([System.Drawing.PointF[]](Pts @(@(100,36),@(156,36),@(220,100),@(220,156),@(156,220),@(100,220),@(36,156),@(36,100))))
-    $ring.AddPolygon([System.Drawing.PointF[]](Pts @(@(107,54),@(54,107),@(54,149),@(107,202),@(149,202),@(202,149),@(202,107),@(149,54))))
-    $g.FillPath($green, $ring)
-    $g.FillPolygon($green, [System.Drawing.PointF[]](Pts @(@(84,98),@(100,84),@(148,128),@(100,172),@(84,158),@(117,128))))
-    $light = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#E4E6EA'))
-    $g.FillRectangle($light, 140, 152, 40, 16)
+    $border = New-Object System.Drawing.Pen ([System.Drawing.ColorTranslator]::FromHtml('#3A3D42')), 4
+    $g.DrawRectangle($border, 14, 14, 228, 228)
+    $border.Dispose()
+
+    # Crypton C harf işareti (PathFinder / PrivEscCheck ile aynı silüet)
+    $cyan = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#3DDCFF'))
+    $cPts = Pts @(
+        @(188,76), @(156,48), @(100,48), @(56,92), @(56,164), @(100,208), @(156,208), @(188,180),
+        @(162,160), @(146,176), @(112,176), @(88,152), @(88,104), @(112,80), @(146,80), @(162,96)
+    )
+    $g.FillPolygon($cyan, [System.Drawing.PointF[]]$cPts)
+    $cyan.Dispose()
+    $bg.Dispose()
     $g.Dispose()
+
+    if ($AsBitmap) { return $bmp }
+
     $ms = New-Object System.IO.MemoryStream
     $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
     $bmp.Dispose()
@@ -39,7 +49,7 @@ function New-Frame([int]$size) {
 }
 
 $frames = foreach ($sz in $sizes) { ,(New-Frame $sz) }
-$fs = [System.IO.File]::Create($out)
+$fs = [System.IO.File]::Create($icoOut)
 $bw = New-Object System.IO.BinaryWriter $fs
 $bw.Write([UInt16]0); $bw.Write([UInt16]1); $bw.Write([UInt16]$sizes.Count)
 $offset = 6 + 16 * $sizes.Count
@@ -53,4 +63,15 @@ for ($i = 0; $i -lt $sizes.Count; $i++) {
 }
 foreach ($data in $frames) { $bw.Write([byte[]]$data) }
 $bw.Close()
-Write-Host "Oluşturuldu: $out"
+
+$logoBmp = New-Frame 256 -AsBitmap
+$logoBmp.Save($pngOut, [System.Drawing.Imaging.ImageFormat]::Png)
+$logoBmp.Dispose()
+
+New-Item -ItemType Directory -Force -Path $appAssets | Out-Null
+Copy-Item -Force $icoOut (Join-Path $appAssets 'app.ico')
+Copy-Item -Force $pngOut (Join-Path $appAssets 'logo.png')
+
+Write-Host "Oluşturuldu: $icoOut"
+Write-Host "Oluşturuldu: $pngOut"
+Write-Host "Kopyalandı: $appAssets\app.ico, logo.png"

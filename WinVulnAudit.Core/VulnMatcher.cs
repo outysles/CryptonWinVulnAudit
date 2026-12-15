@@ -35,7 +35,7 @@ public static class VulnMatcher
             {
                 findings.Add(ToFinding(cve,
                     $"Sistemde eşleşen ürün/OS yüzeyi: {string.Join(", ", cve.Products.Take(4))}. Sürüm doğrulaması otomatik kesinleştirilemedi.",
-                    string.IsNullOrWhiteSpace(cve.RemediationHint) ? "Vendor güncellemesi yükleyin ve danışmanı doğrulayın." : cve.RemediationHint,
+                    RemediationLocalizer.Localize(string.IsNullOrWhiteSpace(cve.RemediationHint) ? null : cve.RemediationHint, cve),
                     FindingConfidence.Potential));
             }
         }
@@ -91,7 +91,7 @@ public static class VulnMatcher
             PublicExploit = publicExploit,
             KnownExploited = cve.InKev,
             Impact = cve.Impact,
-            Remediation = fix,
+            Remediation = RemediationLocalizer.Localize(fix, cve),
             AdvisoryUrl = CveLinkBuilder.ResolveAdvisoryUrl(cve),
             ExploitUrl = CveLinkBuilder.ResolveExploitUrl(cve),
             Confidence = confidence,

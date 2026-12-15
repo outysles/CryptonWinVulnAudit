@@ -42,7 +42,8 @@ public static class CveFeedUpdater
                     rec.HasPublicExploit = true;
                     rec.Title = string.IsNullOrWhiteSpace(rec.Title) ? title : rec.Title;
                     if (string.IsNullOrWhiteSpace(rec.Description)) rec.Description = desc;
-                    if (string.IsNullOrWhiteSpace(rec.RemediationHint)) rec.RemediationHint = action;
+                    if (string.IsNullOrWhiteSpace(rec.RemediationHint))
+                        rec.RemediationHint = RemediationLocalizer.Localize(action, rec, knownExploited: true);
                     if (string.IsNullOrWhiteSpace(rec.AdvisoryUrl) && !string.IsNullOrWhiteSpace(notes))
                         rec.AdvisoryUrl = notes.Split(';', ',', ' ').FirstOrDefault(u => u.StartsWith("http", StringComparison.OrdinalIgnoreCase)) ?? CveLinkBuilder.CisaKevCatalog;
                     if (string.IsNullOrWhiteSpace(rec.AdvisoryUrl))
