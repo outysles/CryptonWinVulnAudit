@@ -93,6 +93,14 @@ public sealed class CveRecord
     public DateTime? PublishedUtc { get; set; }
 }
 
+/// <summary>Savunma amaçlı saldırı zinciri adımı (exploit çalıştırmaz; süreç anlatır).</summary>
+public sealed class AttackStep
+{
+    public int Order { get; set; }
+    public string Title { get; set; } = "";
+    public string Description { get; set; } = "";
+}
+
 public sealed class VulnFinding
 {
     public string CveId { get; set; } = "";
@@ -108,6 +116,14 @@ public sealed class VulnFinding
     public string ExploitUrl { get; set; } = "";
     public FindingConfidence Confidence { get; set; }
     public string Source { get; set; } = "";
+    /// <summary>CVE / yapılandırma / hizmet vb.</summary>
+    public string Category { get; set; } = "";
+    /// <summary>Tek cümlelik kötüye kullanım özeti.</summary>
+    public string AbuseSummary { get; set; } = "";
+    /// <summary>Saldırganın izleyebileceği yüksek seviye süreç adımları (PoC/kod yok).</summary>
+    public List<AttackStep> AttackSteps { get; set; } = [];
+    /// <summary>Düzeltmenin nerede yapılacağı (GUI / PowerShell / GPO).</summary>
+    public string RemediationWhere { get; set; } = "";
 
     public string RiskText => Risk switch
     {
@@ -123,6 +139,7 @@ public sealed class VulnFinding
     public string KevText => KnownExploited ? "Evet (CISA KEV)" : "Hayır / bilinmiyor";
     public bool HasExploitLink => !string.IsNullOrWhiteSpace(ExploitUrl);
     public bool HasAdvisoryLink => !string.IsNullOrWhiteSpace(AdvisoryUrl);
+    public bool HasAttackSteps => AttackSteps.Count > 0;
 }
 
 public static class CveLinkBuilder

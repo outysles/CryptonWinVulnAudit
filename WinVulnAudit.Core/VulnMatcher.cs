@@ -96,6 +96,7 @@ public static class VulnMatcher
             ExploitUrl = CveLinkBuilder.ResolveExploitUrl(cve),
             Confidence = confidence,
             Source = cve.Source,
+            Category = cve.InKev ? "CISA KEV" : "CVE / yama",
         };
     }
 

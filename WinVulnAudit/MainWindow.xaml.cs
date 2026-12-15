@@ -1,6 +1,5 @@
 ﻿using System.Diagnostics;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Navigation;
 using WinVulnAudit.Core;
 
@@ -16,7 +15,7 @@ public partial class MainWindow : Window
         DataContext = _vm;
         _vm.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(MainViewModel.SelectedFinding) or nameof(MainViewModel.Detail))
+            if (e.PropertyName is nameof(MainViewModel.SelectedFinding) or nameof(MainViewModel.HasSelection))
                 RefreshLinks();
         };
     }
@@ -24,7 +23,6 @@ public partial class MainWindow : Window
     async void StartScan_Click(object sender, RoutedEventArgs e) => await _vm.ScanAsync();
     async void UpdateDb_Click(object sender, RoutedEventArgs e) => await _vm.UpdateDbAsync();
     void Export_Click(object sender, RoutedEventArgs e) => _vm.ExportReport();
-    void FindingsList_SelectionChanged(object sender, SelectionChangedEventArgs e) => RefreshLinks();
 
     void RefreshLinks()
     {
@@ -54,7 +52,7 @@ public partial class MainWindow : Window
         }
         catch
         {
-            MessageBox.Show("Bağlantı açılamadı:\n" + e.Uri.AbsoluteUri, "WinVulnAudit",
+            MessageBox.Show("Bağlantı açılamadı:\n" + e.Uri.AbsoluteUri, "Crypton WinVulnAudit",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         e.Handled = true;

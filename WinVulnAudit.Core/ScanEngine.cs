@@ -15,9 +15,13 @@ public static class ScanEngine
 
         var all = cveFindings.Concat(priv)
             .OrderByDescending(f => f.Risk)
+            .ThenByDescending(f => f.KnownExploited)
             .ThenByDescending(f => f.Cvss ?? 0)
             .ThenBy(f => f.CveId)
             .ToList();
+
+        progress?.Report("Saldırı yolu anlatımları hazırlanıyor…");
+        AttackPathBuilder.Enrich(all);
 
         return new ScanResult
         {
