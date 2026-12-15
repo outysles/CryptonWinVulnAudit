@@ -5,7 +5,7 @@ $userDotnet = Join-Path $env:LOCALAPPDATA 'Microsoft\dotnet'
 if (Test-Path $userDotnet) { $env:PATH = "$userDotnet;$env:PATH" }
 Set-Location $PSScriptRoot
 
-Get-Process WinVulnAudit -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Get-Process CryptonWinVulnAudit,WinVulnAudit -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 300
 
 if (-not $SkipTests) {
@@ -22,6 +22,6 @@ dotnet publish WinVulnAudit/WinVulnAudit.csproj -c Release -r win-x64 --self-con
 
 if ($LASTEXITCODE -ne 0) { throw 'Publish basarisiz.' }
 
-$exe = Join-Path $out 'WinVulnAudit.exe'
+$exe = Join-Path $out 'CryptonWinVulnAudit.exe'
 Write-Host "Hazir: $exe"
 Write-Host "SHA-256: $((Get-FileHash $exe -Algorithm SHA256).Hash)"

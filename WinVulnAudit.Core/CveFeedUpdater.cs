@@ -13,7 +13,7 @@ public static class CveFeedUpdater
         var byId = baseDb.Records.ToDictionary(r => r.Id, StringComparer.OrdinalIgnoreCase);
 
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("WinVulnAudit/1.0 (local-security-assessment; read-only)");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("CryptonWinVulnAudit/1.1 (local-security-assessment; read-only)");
 
         var kevCount = 0;
         try
