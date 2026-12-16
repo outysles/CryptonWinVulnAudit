@@ -235,9 +235,16 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <TextBlock Text="Nerede uygulanır?" Style="{StaticResource Caption}" Margin="0,0,0,6"/>
-                                    <TextBlock Text="{Binding RemediationWhere}" TextWrapping="Wrap" Foreground="{StaticResource Accent}"
-                                               FontSize="13" Margin="0,0,0,14"/>
+                                    <Border Background="{StaticResource Bg3}" CornerRadius="6" Padding="12,10" Margin="0,0,0,14"
+                                            BorderBrush="{StaticResource Accent}" BorderThickness="3,0,0,0">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,6">
+                                                <TextBlock Text="&#xE707;" Style="{StaticResource Icon}" Foreground="{StaticResource Accent}" Margin="0,0,8,0"/>
+                                                <TextBlock Text="Nerede uygulanır?" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding RemediationWhere}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
 
                                     <TextBlock Text="Bağlantılar" Style="{StaticResource Caption}" Margin="0,0,0,6"/>
                                     <StackPanel x:Name="LinksPanel">

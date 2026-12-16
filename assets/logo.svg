@@ -3,5 +3,5 @@
   <path fill="#1C1D1F" d="M28,0 H228 A28,28 0 0 1 256,28 V228 A28,28 0 0 1 228,256 H28 A28,28 0 0 1 0,228 V28 A28,28 0 0 1 28,0 Z"/>
   <path fill="none" stroke="#3A3D42" stroke-width="4" d="M14,14 H242 V242 H14 Z"/>
   <path fill="#A6FF00" d="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
-  <text x="123" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" fill="#FFFFFF">WA</text>
+  <text x="134" y="140" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="36" font-weight="700" fill="#FFFFFF">WA</text>
 </svg>

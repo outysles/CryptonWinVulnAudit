@@ -1,4 +1,4 @@
-# Crypton WinVulnAudit: yeşil C + beyaz WA monogramından app.ico + logo.png üretir.
+﻿# Crypton WinVulnAudit: yeşil C + beyaz WA monogramından app.ico + logo.png üretir.
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = 'Stop'
 $icoOut = Join-Path $PSScriptRoot 'app.ico'
@@ -23,11 +23,20 @@ function New-Frame([int]$size, [switch]$AsBitmap) {
     $green = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#A6FF00'))
     $cPts = Pts @(@(188,76),@(156,48),@(100,48),@(56,92),@(56,164),@(100,208),@(156,208),@(188,180),@(162,160),@(146,176),@(112,176),@(88,152),@(88,104),@(112,80),@(146,80),@(162,96))
     $g.FillPolygon($green, [System.Drawing.PointF[]]$cPts); $green.Dispose()
+
+    # WA: GraphicsPath ile gercek glyph bounds, C ici merkeze hizala
     $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
-    $font = New-Object System.Drawing.Font 'Segoe UI', 42, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
-    $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = 'Center'; $sf.LineAlignment = 'Center'
-    $g.DrawString('WA', $font, $white, (New-Object System.Drawing.RectangleF 78, 108, 90, 44), $sf)
-    $sf.Dispose(); $font.Dispose(); $white.Dispose(); $bg.Dispose(); $g.Dispose()
+    $ff = New-Object System.Drawing.FontFamily 'Segoe UI'
+    $gp = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $em = 40.0
+    $gp.AddString('WA', $ff, [int][System.Drawing.FontStyle]::Bold, $em, (New-Object System.Drawing.PointF 0, 0), [System.Drawing.StringFormat]::GenericTypographic)
+    $b = $gp.GetBounds()
+    $cx = 134.0; $cy = 128.0
+    $m = New-Object System.Drawing.Drawing2D.Matrix
+    $m.Translate([float]($cx - ($b.X + $b.Width / 2.0)), [float]($cy - ($b.Y + $b.Height / 2.0)))
+    $gp.Transform($m)
+    $g.FillPath($white, $gp)
+    $gp.Dispose(); $ff.Dispose(); $white.Dispose(); $bg.Dispose(); $g.Dispose()
     if ($AsBitmap) { return $bmp }
     $ms = New-Object System.IO.MemoryStream
     $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
@@ -49,3 +58,4 @@ $logoBmp.Save($pngOut, [System.Drawing.Imaging.ImageFormat]::Png); $logoBmp.Disp
 New-Item -ItemType Directory -Force -Path $appAssets | Out-Null
 Copy-Item -Force $icoOut (Join-Path $appAssets 'app.ico'); Copy-Item -Force $pngOut (Join-Path $appAssets 'logo.png')
 Write-Host "Olusturuldu: $icoOut / $pngOut"
+
