@@ -28,7 +28,7 @@ function New-Frame([int]$size, [switch]$AsBitmap) {
     $g.FillPolygon($green, [System.Drawing.PointF[]]$cPts)
 
     # --- Bug centered in C bowl (~126,128) ---
-    $cx = 128.0; $cy = 126.0
+    $cx = 128.0; $cy = 140.0
     $g.TranslateTransform($cx, $cy)
     $g.ScaleTransform(1.12, 1.12)
     $g.TranslateTransform(-$cx, -$cy)
