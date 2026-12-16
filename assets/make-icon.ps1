@@ -28,9 +28,9 @@ function New-Frame([int]$size, [switch]$AsBitmap) {
     $g.FillPolygon($green, [System.Drawing.PointF[]]$cPts)
 
     # --- Bug centered in C bowl (~126,128) ---
-    $cx = 128.0; $cy = 140.0
+    $cx = 128.0; $cy = 132.0
     $g.TranslateTransform($cx, $cy)
-    $g.ScaleTransform(1.12, 1.12)
+    $g.ScaleTransform(0.80, 0.80)
     $g.TranslateTransform(-$cx, -$cy)
     $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
     $gPen = New-Object System.Drawing.Pen $lime, 4.0
