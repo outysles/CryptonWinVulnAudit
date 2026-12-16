@@ -44,9 +44,9 @@ public static class AttackPathBuilder
         ];
 
         f.RemediationWhere =
-            "Windows Update (Ayarlar → Windows Update) veya WSUS/Intune ile ilgili KB’yi yükleyin. " +
-            "PowerShell (yönetici): Get-HotFix | Sort-Object InstalledOn -Descending. " +
-            "Resmi danışman bağlantısından Microsoft Update Guide’ı doğrulayın.";
+            "Bilgisayarda Ayarlar → Windows Update’e gidin ve güncellemeleri yükleyin. " +
+            "Şirket bilgisayarında güncelleme merkezi (WSUS / Intune) üzerinden de gelebilir. " +
+            "Kurulduktan sonra aşağıdaki resmi danışman bağlantısından doğrulayın.";
         if (string.IsNullOrWhiteSpace(f.Remediation))
             f.Remediation = "Üretici yamasını uygulayın; mümkünse KEV öncelikli yama politikasına alın.";
     }
@@ -85,8 +85,8 @@ public static class AttackPathBuilder
                 Step(4, "Kalıcılık", "Yeni hizmet, görev veya hesap ile kalıcılık kurulabilir."),
             ];
             f.RemediationWhere =
-                "Win+R → regedit → HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Installer ve HKCU\\...\\Installer. " +
-                "AlwaysInstallElevated = 0. GPO: Bilgisayar Yapılandırması → Yönetim Şablonları → Windows Bileşenleri → Windows Installer.";
+                "Bu ayarı kapatın: Windows’ta yükseltilmiş kurulum iznini kaldırın (AlwaysInstallElevated). " +
+                "Bilmiyorsanız BT / güvenlik ekibine bu bulguyu iletin; grup ilkesiyle de kapatılabilir.";
         }
         else if (id.Contains("UAC-DISABLED") || id.Contains("UAC-SILENT"))
         {
@@ -98,7 +98,8 @@ public static class AttackPathBuilder
                 Step(3, "Savunma baypası", "Yönetici haklarıyla kalıcılık ve güvenlik ürünü zayıflatma kolaylaşır."),
             ];
             f.RemediationWhere =
-                "Ayarlar → Hesaplar → Oturum açma seçenekleri / UAC kaydırıcısı; veya regedit: HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System (EnableLUA, ConsentPromptBehaviorAdmin).";
+                "Ayarlar’dan Kullanıcı Hesabı Denetimi’ni (UAC) açın ve kaydırıcıyı en azından varsayılan seviyeye getirin. " +
+                "Yönetici onayı istemeyen sessiz yükseltmeyi kapatın.";
         }
         else if (id.Contains("AUTOLOGON"))
         {
@@ -110,7 +111,8 @@ public static class AttackPathBuilder
                 Step(3, "Yeniden kullanım", "Aynı kimlik ağ veya diğer sistemlerde denenir."),
             ];
             f.RemediationWhere =
-                "netplwiz / kontrol paneli kullanıcı hesapları → otomatik oturumu kapatın. regedit: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon (AutoAdminLogon=0, DefaultPassword sil).";
+                "Otomatik oturum açmayı kapatın: kullanıcı hesapları penceresinden (netplwiz) “parola iste” seçeneğini işaretleyin. " +
+                "Kayıtlı parolayı silin.";
         }
         else if (id.Contains("LSA-NO-PPL"))
         {
@@ -122,7 +124,8 @@ public static class AttackPathBuilder
                 Step(3, "Yanal hareket", "Elde edilen ticket/parola hash ile diğer hostlara geçilir."),
             ];
             f.RemediationWhere =
-                "regedit: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa → RunAsPPL=1 (desteklenen sürüm). GPO / Credential Guard ile birlikte değerlendirin. Değişiklik yeniden başlatma ister.";
+                "LSA korumasını (RunAsPPL) açın; desteklenen sürümlerde Credential Guard ile birlikte kullanın. " +
+                "Değişiklik sonrası bilgisayarı yeniden başlatmanız gerekir — BT ekibine danışın.";
         }
         else if (id.Contains("DEFENDER-OFF"))
         {
@@ -134,7 +137,8 @@ public static class AttackPathBuilder
                 Step(3, "Kalıcılık", "Savunma zayıfken kalıcılık ve yanal hareket hızlanır."),
             ];
             f.RemediationWhere =
-                "Windows Güvenliği → Virüs ve tehdit koruması → gerçek zamanlı korumayı açın. PowerShell (yönetici): Set-MpPreference -DisableRealtimeMonitoring $false. GPO ile kilitleyin.";
+                "Windows Güvenliği → Virüs ve tehdit koruması ekranından gerçek zamanlı korumayı açın. " +
+                "Kapalı kalıyorsa BT politikasını kontrol ettirin.";
         }
         else if (id.Contains("UNQUOTED-SVC"))
         {
@@ -146,7 +150,8 @@ public static class AttackPathBuilder
                 Step(3, "SYSTEM kodu", "Sahte ikili SYSTEM hesabıyla çalışır → yerel yetki yükseltme."),
             ];
             f.RemediationWhere =
-                "Win+R → services.msc → ilgili hizmet → Özellikler → yol. regedit: HKLM\\SYSTEM\\CurrentControlSet\\Services\\<ad> → ImagePath değerini tırnaklayın. sc qc <hizmetadı> ile doğrulayın.";
+                "Hizmetler (services.msc) içinde ilgili hizmetin yolunu tırnak içine alın. " +
+                "Emin değilseniz BT ekibine hizmet adını iletin.";
         }
         else if (id.Contains("SPOOLER"))
         {
@@ -158,7 +163,8 @@ public static class AttackPathBuilder
                 Step(3, "Domain etkisi", "Sunucuda SYSTEM sonrası domain kaynaklarına sıçrama riski artar."),
             ];
             f.RemediationWhere =
-                "services.msc → Print Spooler → Durdur / Devre dışı (gerekmiyorsa). PowerShell: Stop-Service Spooler; Set-Service Spooler -StartupType Disabled. PrintNightmare KB’lerini doğrulayın.";
+                "Yazıcı hizmeti (Print Spooler) gerekmiyorsa Hizmetler’den durdurun ve başlangıcı Devre dışı yapın. " +
+                "Gerekiyorsa ilgili güvenlik güncellemelerinin yüklü olduğundan emin olun.";
         }
         else
         {
@@ -169,7 +175,8 @@ public static class AttackPathBuilder
                 Step(2, "Kötüye kullanım", "Zayıf ayar, yükseltme veya kimlik ifşası için kullanılır."),
                 Step(3, "Genişleme", "Kazanılan yetkiyle kalıcılık veya yanal hareket hedeflenir."),
             ];
-            f.RemediationWhere = "İlgili Windows ayarı, kayıt defteri veya GPO üzerinden düzeltin; değişiklikten sonra yeniden tarayın.";
+            f.RemediationWhere =
+                "İlgili Windows ayarını güvenli değere getirin. Değişiklikten sonra bu uygulamayla yeniden tarayın.";
         }
     }
 
