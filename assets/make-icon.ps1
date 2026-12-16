@@ -1,15 +1,15 @@
-﻿# Crypton WinVulnAudit: yeşil C + beyaz WA monogramından app.ico + logo.png üretir.
+# Crypton WinVulnAudit: yeşil C + beyaz kalkan/onay simgesi
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = 'Stop'
 $icoOut = Join-Path $PSScriptRoot 'app.ico'
 $pngOut = Join-Path $PSScriptRoot 'logo.png'
 $appAssets = Join-Path (Split-Path $PSScriptRoot -Parent) 'WinVulnAudit\Assets'
 $sizes = 16, 24, 32, 48, 64, 128, 256
-function Pts($arr) { $arr | ForEach-Object { New-Object System.Drawing.PointF $_[0], $_[1] } }
+function Pts($arr) { $arr | ForEach-Object { New-Object System.Drawing.PointF ($_[0]), ($_[1]) } }
 function New-Frame([int]$size, [switch]$AsBitmap) {
     $bmp = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.SmoothingMode = 'AntiAlias'; $g.PixelOffsetMode = 'HighQuality'; $g.TextRenderingHint = 'AntiAliasGridFit'
+    $g.SmoothingMode = 'AntiAlias'; $g.PixelOffsetMode = 'HighQuality'
     $g.Clear([System.Drawing.Color]::Transparent)
     $g.ScaleTransform($size / 256.0, $size / 256.0)
     $bg = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#1C1D1F'))
@@ -24,19 +24,23 @@ function New-Frame([int]$size, [switch]$AsBitmap) {
     $cPts = Pts @(@(188,76),@(156,48),@(100,48),@(56,92),@(56,164),@(100,208),@(156,208),@(188,180),@(162,160),@(146,176),@(112,176),@(88,152),@(88,104),@(112,80),@(146,80),@(162,96))
     $g.FillPolygon($green, [System.Drawing.PointF[]]$cPts); $green.Dispose()
 
-    # WA: GraphicsPath ile gercek glyph bounds, C ici merkeze hizala
+    # White angular shield centered in C bowl
     $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
-    $ff = New-Object System.Drawing.FontFamily 'Segoe UI'
-    $gp = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $em = 40.0
-    $gp.AddString('WA', $ff, [int][System.Drawing.FontStyle]::Bold, $em, (New-Object System.Drawing.PointF 0, 0), [System.Drawing.StringFormat]::GenericTypographic)
-    $b = $gp.GetBounds()
-    $cx = 134.0; $cy = 128.0
-    $m = New-Object System.Drawing.Drawing2D.Matrix
-    $m.Translate([float]($cx - ($b.X + $b.Width / 2.0)), [float]($cy - ($b.Y + $b.Height / 2.0)))
-    $gp.Transform($m)
-    $g.FillPath($white, $gp)
-    $gp.Dispose(); $ff.Dispose(); $white.Dispose(); $bg.Dispose(); $g.Dispose()
+    $shield = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $shield.AddLines((Pts @(@(126,100),@(152,111),@(152,134))))
+    $shield.AddBezier(152,134, 152,148, 140,155, 126,160)
+    $shield.AddBezier(126,160, 112,155, 100,148, 100,134)
+    $shield.AddLine(100,134, 100,111)
+    $shield.CloseFigure()
+    $g.FillPath($white, $shield)
+
+    # Check cutout in Accents green so it reads against white shield
+    $cut = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#A6FF00'))
+    $pen = New-Object System.Drawing.Pen $cut, 5.5
+    $pen.StartCap = 'Round'; $pen.EndCap = 'Round'; $pen.LineJoin = 'Round'
+    $g.DrawLines($pen, (Pts @(@(112,130),@(122,140),@(141,116))))
+    $pen.Dispose(); $cut.Dispose()
+    $shield.Dispose(); $white.Dispose(); $bg.Dispose(); $g.Dispose()
     if ($AsBitmap) { return $bmp }
     $ms = New-Object System.IO.MemoryStream
     $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
@@ -58,4 +62,3 @@ $logoBmp.Save($pngOut, [System.Drawing.Imaging.ImageFormat]::Png); $logoBmp.Disp
 New-Item -ItemType Directory -Force -Path $appAssets | Out-Null
 Copy-Item -Force $icoOut (Join-Path $appAssets 'app.ico'); Copy-Item -Force $pngOut (Join-Path $appAssets 'logo.png')
 Write-Host "Olusturuldu: $icoOut / $pngOut"
-
