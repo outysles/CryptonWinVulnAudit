@@ -1,4 +1,4 @@
-# Crypton WinVulnAudit: yeşil C + beyaz kalkan/onay simgesi
+# Crypton WinVulnAudit: yeşil C + iki ton böcek (yeşil çerçeve, beyaz dolgu)
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = 'Stop'
 $icoOut = Join-Path $PSScriptRoot 'app.ico'
@@ -12,35 +12,73 @@ function New-Frame([int]$size, [switch]$AsBitmap) {
     $g.SmoothingMode = 'AntiAlias'; $g.PixelOffsetMode = 'HighQuality'
     $g.Clear([System.Drawing.Color]::Transparent)
     $g.ScaleTransform($size / 256.0, $size / 256.0)
+
     $bg = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#1C1D1F'))
-    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $round = New-Object System.Drawing.Drawing2D.GraphicsPath
     $r = 28; $d = $r * 2
-    $path.AddArc(0, 0, $d, $d, 180, 90); $path.AddArc(256 - $d, 0, $d, $d, 270, 90)
-    $path.AddArc(256 - $d, 256 - $d, $d, $d, 0, 90); $path.AddArc(0, 256 - $d, $d, $d, 90, 90)
-    $path.CloseFigure(); $g.FillPath($bg, $path)
+    $round.AddArc(0, 0, $d, $d, 180, 90); $round.AddArc(256 - $d, 0, $d, $d, 270, 90)
+    $round.AddArc(256 - $d, 256 - $d, $d, $d, 0, 90); $round.AddArc(0, 256 - $d, $d, $d, 90, 90)
+    $round.CloseFigure(); $g.FillPath($bg, $round)
     $border = New-Object System.Drawing.Pen ([System.Drawing.ColorTranslator]::FromHtml('#3A3D42')), 4
     $g.DrawRectangle($border, 14, 14, 228, 228); $border.Dispose()
-    $green = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#A6FF00'))
+
+    $lime = [System.Drawing.ColorTranslator]::FromHtml('#A6FF00')
+    $green = New-Object System.Drawing.SolidBrush $lime
     $cPts = Pts @(@(188,76),@(156,48),@(100,48),@(56,92),@(56,164),@(100,208),@(156,208),@(188,180),@(162,160),@(146,176),@(112,176),@(88,152),@(88,104),@(112,80),@(146,80),@(162,96))
-    $g.FillPolygon($green, [System.Drawing.PointF[]]$cPts); $green.Dispose()
+    $g.FillPolygon($green, [System.Drawing.PointF[]]$cPts)
 
-    # White angular shield centered in C bowl
+    # --- Bug centered in C bowl (~126,128) ---
+    $cx = 128.0; $cy = 126.0
+    $g.TranslateTransform($cx, $cy)
+    $g.ScaleTransform(1.12, 1.12)
+    $g.TranslateTransform(-$cx, -$cy)
     $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
-    $shield = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $shield.AddLines((Pts @(@(126,100),@(152,111),@(152,134))))
-    $shield.AddBezier(152,134, 152,148, 140,155, 126,160)
-    $shield.AddBezier(126,160, 112,155, 100,148, 100,134)
-    $shield.AddLine(100,134, 100,111)
-    $shield.CloseFigure()
-    $g.FillPath($white, $shield)
+    $gPen = New-Object System.Drawing.Pen $lime, 4.0
+    $gPen.StartCap = 'Round'; $gPen.EndCap = 'Round'; $gPen.LineJoin = 'Round'
+    $thin = New-Object System.Drawing.Pen $lime, 3.0
+    $thin.StartCap = 'Round'; $thin.EndCap = 'Round'
 
-    # Check cutout in Accents green so it reads against white shield
-    $cut = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#A6FF00'))
-    $pen = New-Object System.Drawing.Pen $cut, 5.5
-    $pen.StartCap = 'Round'; $pen.EndCap = 'Round'; $pen.LineJoin = 'Round'
-    $g.DrawLines($pen, (Pts @(@(112,130),@(122,140),@(141,116))))
-    $pen.Dispose(); $cut.Dispose()
-    $shield.Dispose(); $white.Dispose(); $bg.Dispose(); $g.Dispose()
+    # Abdomen (lower hex-ish oval)
+    $abdomen = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $abdomen.AddPolygon((Pts @(
+        @(($cx-14), ($cy+2)), @(($cx+14), ($cy+2)),
+        @(($cx+16), ($cy+14)), @(($cx+8), ($cy+26)),
+        @(($cx-8), ($cy+26)), @(($cx-16), ($cy+14))
+    )))
+    $g.FillPath($white, $abdomen)
+    $g.DrawPath($gPen, $abdomen)
+
+    # Thorax (upper hex)
+    $thorax = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $thorax.AddPolygon((Pts @(
+        @(($cx-12), ($cy-4)), @(($cx+12), ($cy-4)),
+        @(($cx+13), ($cy-16)), @(($cx), ($cy-24)),
+        @(($cx-13), ($cy-16))
+    )))
+    $g.FillPath($white, $thorax)
+    $g.DrawPath($gPen, $thorax)
+
+    # Head
+    $g.FillEllipse($white, [float]($cx-7), [float]($cy-34), 14, 12)
+    $g.DrawEllipse($gPen, [float]($cx-7), [float]($cy-34), 14, 12)
+
+    # Antennae
+    $g.DrawLines($thin, (Pts @(@(($cx-3),($cy-32)), @(($cx-12),($cy-42)), @(($cx-16),($cy-40)))))
+    $g.DrawLines($thin, (Pts @(@(($cx+3),($cy-32)), @(($cx+12),($cy-42)), @(($cx+16),($cy-40)))))
+
+    # Legs (3 pairs)
+    $g.DrawLine($thin, [float]($cx-14), [float]($cy+4),  [float]($cx-24), [float]($cy-2))
+    $g.DrawLine($thin, [float]($cx+14), [float]($cy+4),  [float]($cx+24), [float]($cy-2))
+    $g.DrawLine($thin, [float]($cx-15), [float]($cy+12), [float]($cx-26), [float]($cy+12))
+    $g.DrawLine($thin, [float]($cx+15), [float]($cy+12), [float]($cx+26), [float]($cy+12))
+    $g.DrawLine($thin, [float]($cx-14), [float]($cy+20), [float]($cx-24), [float]($cy+28))
+    $g.DrawLine($thin, [float]($cx+14), [float]($cy+20), [float]($cx+24), [float]($cy+28))
+
+    # Center seam on abdomen (green)
+    $g.DrawLine($thin, [float]$cx, [float]($cy+4), [float]$cx, [float]($cy+24))
+
+    $abdomen.Dispose(); $thorax.Dispose()
+    $gPen.Dispose(); $thin.Dispose(); $white.Dispose(); $green.Dispose(); $bg.Dispose(); $g.Dispose()
     if ($AsBitmap) { return $bmp }
     $ms = New-Object System.IO.MemoryStream
     $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
